@@ -1,0 +1,28 @@
+name: Build Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip source
+        run: unzip -o PurpleFlameMusicWidget_Source.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Debug APK
+        working-directory: PurpleFlameMusicWidget
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PurpleFlameMusicWidget-debug
+          path: PurpleFlameMusicWidget/app/build/outputs/apk/debug/*.apk
