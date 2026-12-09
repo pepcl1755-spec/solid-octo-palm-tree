@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip and fix layout
+      - name: Unzip and fix project
         run: |
           unzip -o PurpleFlameMusicWidget_Source.zip
           python3 -c '
@@ -130,6 +130,29 @@ jobs:
               </LinearLayout>
           </FrameLayout>"""
           pathlib.Path("PurpleFlameMusicWidget/app/src/main/res/layout/widget_player.xml").write_text(xml, encoding="utf-8")
+          gradle = """plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.purpleflame.widget"
+              compileSdk = 35
+              defaultConfig {
+                  applicationId = "com.purpleflame.widget"
+                  minSdk = 26
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }"""
+          pathlib.Path("PurpleFlameMusicWidget/app/build.gradle.kts").write_text(gradle, encoding="utf-8")
           '
       - uses: actions/setup-java@v4
         with:
